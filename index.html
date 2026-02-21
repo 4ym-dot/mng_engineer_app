@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>エンジニア スキル・稼働可視化</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="authRoot" class="auth-shell">
+    <div class="auth-card">
+      <h1>エンジニア スキル・稼働可視化</h1>
+      <p>ログインして、スキルと稼働状況を確認してください。</p>
+
+      <form id="loginForm" class="auth-form">
+        <label>
+          メールアドレス
+          <input id="loginEmail" type="email" autocomplete="username" placeholder="manager@example.com" required>
+        </label>
+
+        <label>
+          パスワード
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+        </label>
+
+        <button type="submit" class="primary">ログイン</button>
+      </form>
+
+      <p id="loginError" class="auth-error" aria-live="polite"></p>
+
+      <div class="demo-account">
+        <h2>デモアカウント</h2>
+        <p>manager@example.com / Pass1234</p>
+        <p>pm@example.com / Pass1234</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="appRoot" class="hidden">
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="hero-top">
+          <div class="hero-title">
+            <h1>エンジニア スキル・稼働可視化</h1>
+            <p>スマートフォンとパソコンの両方で、スキル・稼働状況・経歴を即確認</p>
+          </div>
+
+          <div class="session-panel">
+            <p id="sessionInfo"></p>
+            <button id="logoutBtn" type="button">ログアウト</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card filters">
+        <h2>条件絞り込み検索（フィルタリング）</h2>
+        <form id="filterForm" class="filter-grid">
+          <label>
+            参加開始月
+            <input id="targetMonth" type="month">
+          </label>
+
+          <label>
+            AI経験（年以上）
+            <input id="aiYearsMin" type="number" min="0" step="1" value="0">
+          </label>
+
+          <label>
+            言語
+            <select id="language">
+              <option value="">指定なし</option>
+            </select>
+          </label>
+
+          <label>
+            言語熟練度（1-5）
+            <input id="minLevel" type="number" min="1" max="5" step="1" value="3">
+          </label>
+
+          <label>
+            資格キーワード
+            <input id="certKeyword" type="text" placeholder="例: AWS, 応用情報">
+          </label>
+
+          <label>
+            所属チーム
+            <select id="team">
+              <option value="">指定なし</option>
+            </select>
+          </label>
+        </form>
+
+        <div class="actions">
+          <button type="submit" form="filterForm" class="primary">検索</button>
+          <button type="button" id="presetBtn">来月 + AI経験3年以上</button>
+          <button type="button" id="resetBtn">リセット</button>
+        </div>
+
+        <p id="resultCount" class="result-count"></p>
+      </section>
+
+      <section id="adminPanel" class="card admin-panel hidden">
+        <div class="admin-head">
+          <h2>管理者向け編集画面</h2>
+          <p>社員情報を追加・編集・削除できます。</p>
+        </div>
+
+        <div class="admin-layout">
+          <div class="admin-list-wrap">
+            <div class="admin-list-head">
+              <h3>社員一覧</h3>
+              <button type="button" id="addEngineerBtn">新規追加</button>
+            </div>
+            <label class="admin-list-search">
+              一覧検索
+              <input id="adminListSearch" type="text" placeholder="氏名・チームで絞り込み">
+            </label>
+            <ul id="adminEngineerList" class="admin-engineer-list"></ul>
+          </div>
+
+          <div class="admin-editor">
+            <h3 id="adminFormTitle">新規社員を追加</h3>
+            <p class="admin-helper">1. 社員を選択 or 新規追加 2. 項目を入力 3. 保存</p>
+
+            <form id="adminForm" class="admin-form">
+              <input id="adminEngineerId" type="hidden">
+
+              <label>
+                氏名
+                <input id="adminName" type="text" required>
+              </label>
+
+              <label>
+                所属チーム
+                <select id="adminTeamSelect" required>
+                  <option value="">選択してください</option>
+                  <option value="__new__">+ 新規チームを入力</option>
+                </select>
+              </label>
+
+              <label id="adminTeamCustomWrap" class="hidden">
+                新規チーム名
+                <input id="adminTeamCustom" type="text" placeholder="例: データ基盤開発">
+              </label>
+
+              <label>
+                稼働状況（候補）
+                <select id="adminStatusPreset">
+                  <option value="">自由入力</option>
+                  <option value="即日参画可能">即日参画可能</option>
+                  <option value="来月から参画可能">来月から参画可能</option>
+                  <option value="稼働中（調整可）">稼働中（調整可）</option>
+                  <option value="長期案件参画中">長期案件参画中</option>
+                </select>
+              </label>
+
+              <label>
+                現在の稼働状況（詳細）
+                <input id="adminCurrentStatus" type="text" required placeholder="例: 3月中旬以降で参画可能">
+              </label>
+
+              <label>
+                参画可能時期
+                <input id="adminAvailableFrom" type="month" required>
+              </label>
+
+              <label>
+                AI経験（年）
+                <input id="adminAiYears" type="number" min="0" step="1" required>
+              </label>
+
+              <section class="full admin-input-group">
+                <div class="admin-group-head">
+                  <h4>スキル</h4>
+                  <p>言語と熟練度を追加してください。</p>
+                </div>
+                <div class="admin-inline-grid">
+                  <input id="adminSkillName" type="text" placeholder="例: Python">
+                  <select id="adminSkillLevel">
+                    <option value="1">Lv.1</option>
+                    <option value="2">Lv.2</option>
+                    <option value="3" selected>Lv.3</option>
+                    <option value="4">Lv.4</option>
+                    <option value="5">Lv.5</option>
+                  </select>
+                  <button type="button" id="adminAddSkillBtn">スキル追加</button>
+                </div>
+                <ul id="adminSkillList" class="admin-chip-list"></ul>
+              </section>
+
+              <section class="full admin-input-group">
+                <div class="admin-group-head">
+                  <h4>資格</h4>
+                  <p>資格名を追加してください（任意）。</p>
+                </div>
+                <div class="admin-inline-grid">
+                  <input id="adminCertInput" type="text" placeholder="例: 応用情報技術者">
+                  <button type="button" id="adminAddCertBtn">資格追加</button>
+                </div>
+                <ul id="adminCertList" class="admin-chip-list"></ul>
+              </section>
+
+              <section class="full admin-input-group">
+                <div class="admin-group-head">
+                  <h4>プロジェクト履歴</h4>
+                  <p>1件ずつ入力して追加してください（任意）。</p>
+                </div>
+                <div class="admin-project-grid">
+                  <label>
+                    顧客
+                    <input id="adminProjectClient" type="text" placeholder="例: 製造業A社">
+                  </label>
+                  <label>
+                    システム
+                    <input id="adminProjectSystem" type="text" placeholder="例: 需要予測AI基盤">
+                  </label>
+                  <label>
+                    役割
+                    <input id="adminProjectRole" type="text" placeholder="例: テックリード">
+                  </label>
+                  <label>
+                    期間
+                    <input id="adminProjectPeriod" type="text" placeholder="例: 2024/04 - 2026/02">
+                  </label>
+                  <label class="full">
+                    概要
+                    <textarea id="adminProjectSummary" rows="2" placeholder="例: 需要予測モデルを刷新しMLOpsを構築"></textarea>
+                  </label>
+                </div>
+                <div class="admin-inline-actions">
+                  <button type="button" id="adminAddProjectBtn">経歴追加</button>
+                </div>
+                <ul id="adminProjectList" class="admin-project-list"></ul>
+              </section>
+
+              <div class="admin-form-actions full">
+                <button type="submit" class="primary">保存</button>
+                <button type="button" id="adminClearBtn">入力クリア</button>
+                <button type="button" id="adminDeleteBtn" class="danger" disabled>この社員を削除</button>
+              </div>
+
+              <p id="adminMessage" class="admin-message full" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>社員の「スキル見える化」プロフィール</h2>
+        <div id="engineerList" class="engineer-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <template id="engineerCardTemplate">
+    <article class="card engineer-card">
+      <div class="card-head">
+        <h3 class="engineer-name"></h3>
+        <span class="status-badge"></span>
+      </div>
+
+      <p class="engineer-meta"></p>
+
+      <h4>保有スキル</h4>
+      <ul class="skill-list"></ul>
+
+      <h4>保有資格</h4>
+      <div class="cert-list"></div>
+
+      <details class="history">
+        <summary>過去のプロジェクト履歴（経歴書）</summary>
+        <ul class="history-list"></ul>
+      </details>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
